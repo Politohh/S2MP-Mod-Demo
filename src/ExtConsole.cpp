@@ -71,8 +71,8 @@ void checkAndSetZombieMode() {
 }
 
 void infoPrintOffsets() {
-	uintptr_t s2base = (uintptr_t)GetModuleHandle(NULL);
-	uintptr_t s2baseOff = (uintptr_t)GetModuleHandle(NULL) + 0x1000;
+	uintptr_t s2base = (uintptr_t)game_runtime::game_module();
+	uintptr_t s2baseOff = (uintptr_t)game_runtime::game_module() + 0x1000;
 	std::ostringstream oss;
 	oss << "0x" << std::hex << s2base;
 	std::string addressStr = oss.str();
@@ -134,6 +134,9 @@ void ExtConsole::extConInit(int extConsoleMode) {
 	// way to know which DLL wrote the lines underneath. See src/ModBuild.hpp.
 	Console::printf("[s2mp] package build %d", mod_build::NUMBER);
 	Console::printf("[s2mp] version %s", mod_build::VERSION);
+	Console::printf("[runtime] host=%s game=%p hostInstance=%p",
+		game_runtime::is_s2x() ? "S2x (Game Pass route)" : "stock WWII",
+		game_runtime::game_module(), GetModuleHandleW(nullptr));
 	Console::printf("[build] detected: %s   (%zu addresses in the Store table)",
 		build_map::name(), build_map::mapped_count());
 	if (build_map::current() == build_map::Build::Unknown)
@@ -148,7 +151,8 @@ void ExtConsole::extConInit(int extConsoleMode) {
 	dev_mode::init();
 	Console::printf("[s2mp] developer mode: %s", dev_mode::enabled() ? "ON" : "off");
 
-	ArxanPatches::init();
+	if (!game_runtime::is_s2x()) ArxanPatches::init();
+	else Console::printf("[runtime] S2x: skipping incompatible Arxan initialization");
 	DebugPatches::init();
 	PrintPatches::init();
 	// Dvar mappings must be ready before theater reads stock dvars (mapname→1673, etc.).
@@ -162,8 +166,12 @@ void ExtConsole::extConInit(int extConsoleMode) {
 	Exec::init();
 	Dvars::initPatches();
 	Errors::init();
-	InternalConsole::init();
-	Loaders::initAssetLoaders();
+	if (!game_runtime::is_s2x())
+	{
+		InternalConsole::init();
+		Loaders::initAssetLoaders();
+	}
+	else Console::printf("[runtime] S2x: internal console and Lua/asset loaders disabled; cinematic UI retained");
 
 	GameUtil::Cbuf_AddText(LOCAL_CLIENT_0, "exec autoexec");
 

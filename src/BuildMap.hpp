@@ -1,4 +1,5 @@
 #pragma once
+#include "GameRuntime.hpp"
 
 // =============================================================================
 //  BuildMap -- make one `_b` literal mean the right thing on more than one build
@@ -115,7 +116,7 @@ namespace build_map
 
 		inline Build detect()
 		{
-			const auto mod = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+			const auto mod = reinterpret_cast<std::uintptr_t>(game_runtime::game_module());
 			if (mod == 0)
 			{
 				return Build::Unknown;

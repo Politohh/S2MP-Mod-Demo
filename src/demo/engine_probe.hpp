@@ -1,3 +1,4 @@
+#include "GameRuntime.hpp"
 #pragma once
 #include "ModBuild.hpp"
 #include "demo/engine_image_policy.hpp"
@@ -43,9 +44,9 @@ namespace demo_engine_probe
         try
         {
             wchar_t module_path[32768]{};
-            const auto length = GetModuleFileNameW(nullptr, module_path, 32768);
+            const auto length = GetModuleFileNameW(game_runtime::game_module(), module_path, 32768);
             if (!length || length >= 32768) { Console::printf("[engine-probe] cannot resolve game path"); return; }
-            const auto module = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+            const auto module = reinterpret_cast<std::uintptr_t>(game_runtime::game_module());
             const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(module);
             if (dos->e_magic != IMAGE_DOS_SIGNATURE) return;
             const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(module + dos->e_lfanew);
@@ -111,7 +112,7 @@ namespace demo_engine_probe
         try
         {
             wchar_t module_path[32768]{};
-            const auto length = GetModuleFileNameW(nullptr, module_path, 32768);
+            const auto length = GetModuleFileNameW(game_runtime::game_module(), module_path, 32768);
             if (!length || length >= 32768) return;
             const std::filesystem::path source(module_path);
             std::ifstream input(source, std::ios::binary | std::ios::ate);
@@ -130,7 +131,7 @@ namespace demo_engine_probe
             const auto section_offset = static_cast<std::size_t>(dos->e_lfanew) + 24 + nt->FileHeader.SizeOfOptionalHeader;
             if (section_offset > bytes.size() || nt->FileHeader.NumberOfSections >
                 (bytes.size() - section_offset) / sizeof(IMAGE_SECTION_HEADER)) return;
-            const auto module = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+            const auto module = reinterpret_cast<std::uintptr_t>(game_runtime::game_module());
             const auto* live_dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(module);
             const auto* live_nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(module + live_dos->e_lfanew);
             if (live_nt->FileHeader.TimeDateStamp != nt->FileHeader.TimeDateStamp

@@ -33,6 +33,7 @@
 #include <string>
 
 #include "BuildMap.hpp"
+#include "GameRuntime.hpp"
 
 namespace mod_paths
 {
@@ -46,7 +47,7 @@ namespace mod_paths
 		inline std::string exe_dir()
 		{
 			char exe[MAX_PATH]{};
-			if (GetModuleFileNameA(nullptr, exe, MAX_PATH) == 0)
+			if (GetModuleFileNameA(game_runtime::game_module(), exe, MAX_PATH) == 0)
 			{
 				return ".";
 			}

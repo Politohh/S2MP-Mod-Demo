@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string] $BasePackage,
     [Parameter(Mandatory = $true)][string] $OutputZip,
     [string] $ModDllPath,
+    [string] $GamePassLauncherPath,
     [string] $FFmpegDirectory
 )
 
@@ -70,6 +71,10 @@ try {
             finally { $memory.Dispose(); $inputStream.Dispose() }
         }
 
+        if ($GamePassLauncherPath) {
+            Add-EntryBytes $output 'S2MP-GamePass.exe' ([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $GamePassLauncherPath).Path))
+        }
+
         if ($FFmpegDirectory) {
             foreach ($file in (Get-ChildItem -LiteralPath $FFmpegDirectory -Recurse -File | Sort-Object FullName)) {
                 $relative = [IO.Path]::GetRelativePath($FFmpegDirectory, $file.FullName).Replace('\', '/')
@@ -96,6 +101,7 @@ try {
             'RESHADE-SETUP.txt'   = 'docs/RESHADE-SETUP.txt'
             'ReShade-LICENSE.md'  = 'src/third_party/reshade/LICENSE.md'
         }
+        if ($GamePassLauncherPath) { $docs['GAMEPASS-SETUP.txt'] = 'docs/GAMEPASS-SETUP.txt' }
         foreach ($pair in $docs.GetEnumerator()) {
             $file = Join-Path $sourceRoot $pair.Value
             Add-EntryBytes $output $pair.Key ([IO.File]::ReadAllBytes($file))

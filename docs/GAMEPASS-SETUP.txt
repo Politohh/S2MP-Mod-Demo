@@ -1,0 +1,27 @@
+S2MP Mod v1.0.10 - Build 43
+Game Pass through S2x
+
+1. Install Call of Duty: WWII through Xbox / PC Game Pass, then set up S2x
+   in its Content folder. This folder contains MicrosoftGame.config.
+2. Close WWII and S2x. Copy every file and folder from this package into
+   Content, including both launchers, s2mp-mod.dll, ffmpeg.exe and FFmpeg.
+3. Run S2MP-GamePass.exe. It starts S2x in Multiplayer without Steam,
+   waits for the game window, then loads the mod automatically.
+4. F9 / Insert opens the cinematic menu. For CineBot, hold Right Mouse
+   and press F in a private/custom multiplayer match. F4 runs the bots,
+   F7 moves the selected bot, and F8 toggles freeze.
+
+Steam players keep using S2MP-Launcher.exe as before.
+On S2x, use the cinematic menu; S2MP's internal console and Lua/asset
+loaders are disabled to avoid the startup freezes identified in the handover.
+
+S2x and game executables are installed separately; this package does not
+include them or load the mod directly into stock Game Pass WWII.
+
+Supported s2x_mp64_ship.exe:
+SHA256: 6E785BA25E0133BD3ADE87B74F4269116BEA93B21D861EFE9CDD6B37FA941734
+PE timestamp: 0x6963A4D9    Image size: 0x12073200
+The launcher rejects a different runtime instead of applying wrong offsets.
+
+Logs: main\s2mp-gamepass-launcher.log and main\s2mp_console.log.
+For bot issues, also include S2MP-Mod\S2CineBot.log.

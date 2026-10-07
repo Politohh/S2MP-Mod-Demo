@@ -171,7 +171,7 @@ namespace demo_capture
 			// Next to the game executable first: that is where a mod's own
 			// companion tools belong, and it is the copy the user controls.
 			wchar_t exe[MAX_PATH]{};
-			if (GetModuleFileNameW(nullptr, exe, MAX_PATH))
+			if (GetModuleFileNameW(game_runtime::game_module(), exe, MAX_PATH))
 			{
 				const fs::path beside = fs::path(exe).parent_path() / L"ffmpeg.exe";
 				std::error_code ec;
@@ -491,7 +491,7 @@ namespace demo_capture
 		else
 		{
 			wchar_t exe[MAX_PATH]{};
-			if (!GetModuleFileNameW(nullptr, exe, MAX_PATH))
+			if (!GetModuleFileNameW(game_runtime::game_module(), exe, MAX_PATH))
 			{
 				Console::printf("[capture] could not work out where to write the file");
 				return false;

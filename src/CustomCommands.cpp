@@ -25,8 +25,8 @@
 #include <sstream>
 
 #define ASSET_ENTRY_SIZE 32
-uintptr_t CustomCommands::base = (uintptr_t)GetModuleHandle(NULL) + 0x1000;
-uintptr_t CustomCommands::rawBase = (uintptr_t)GetModuleHandle(NULL);
+uintptr_t CustomCommands::base = (uintptr_t)game_runtime::game_module() + 0x1000;
+uintptr_t CustomCommands::rawBase = (uintptr_t)game_runtime::game_module();
 
 namespace xsk::gsc::s2 {
 	extern std::array<std::pair<u16, char const*>, func_count> const func_list;

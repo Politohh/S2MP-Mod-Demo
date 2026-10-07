@@ -185,7 +185,7 @@ static const std::vector<std::pair<uint8_t*, size_t>>& get_text_sections()
 	static const std::vector<std::pair<uint8_t*, size_t>> text = []
 	{
 		std::vector<std::pair<uint8_t*, size_t>> texts;
-		void* const moduleBase = GetModuleHandle(nullptr);
+		void* const moduleBase = game_runtime::game_module();
 		IMAGE_DOS_HEADER* pDOS = static_cast<IMAGE_DOS_HEADER*>(moduleBase);
 		IMAGE_NT_HEADERS* pNT = reinterpret_cast<IMAGE_NT_HEADERS*>(reinterpret_cast<uint8_t*>(moduleBase) + pDOS->e_lfanew);
 		IMAGE_SECTION_HEADER* pSection = IMAGE_FIRST_SECTION(pNT);
@@ -388,8 +388,8 @@ uint8_t* ArxanPatches::allocate_somewhere_near(const void* base_address, const s
 int FixChecksum(uint64_t rbpOffset, uint64_t ptrOffset, uint64_t* ptrStack, uint32_t jmpInstructionDistance, uint32_t calculatedChecksumFromArg)
 {
     // get size of image from codcw
-    uint64_t baseAddressStart = (uint64_t)GetModuleHandle(nullptr);
-    IMAGE_DOS_HEADER* pDOSHeader = (IMAGE_DOS_HEADER*)GetModuleHandle(nullptr);
+    uint64_t baseAddressStart = (uint64_t)game_runtime::game_module();
+    IMAGE_DOS_HEADER* pDOSHeader = (IMAGE_DOS_HEADER*)game_runtime::game_module();
     IMAGE_NT_HEADERS* pNTHeaders = (IMAGE_NT_HEADERS*)((BYTE*)pDOSHeader + pDOSHeader->e_lfanew);
     auto sizeOfImage = pNTHeaders->OptionalHeader.SizeOfImage;
     uint64_t baseAddressEnd = baseAddressStart + sizeOfImage;
@@ -590,7 +590,7 @@ bool arxanHealingChecksum(uint64_t rbp)
 
 void CreateChecksumHealingStub()
 {
-    void* baseModule = GetModuleHandle(nullptr);
+    void* baseModule = game_runtime::game_module();
 
     checksumHealingLocation healingLocations[]{
         {hook::module_pattern(baseModule, "89 02 8B 45 20"), 5},
@@ -600,7 +600,7 @@ void CreateChecksumHealingStub()
     };
 
     const size_t allocationSize = sizeof(uint8_t) * 0x100 * 1000;
-    LPVOID healingStubLocation = ArxanPatches::allocate_somewhere_near(GetModuleHandle(nullptr), allocationSize);
+    LPVOID healingStubLocation = ArxanPatches::allocate_somewhere_near(game_runtime::game_module(), allocationSize);
     memset(healingStubLocation, 0x90, allocationSize);
 
     // avoid stub generation collision
@@ -636,8 +636,8 @@ void CreateChecksumHealingStub()
                 locationToJump = jumpInstruction + jumpDistance + callInstructionOffset;
 
                 // get size of image from codcw
-                uint64_t baseAddressStart = (uint64_t)GetModuleHandle(nullptr);
-                IMAGE_DOS_HEADER* pDOSHeader = (IMAGE_DOS_HEADER*)GetModuleHandle(nullptr);
+                uint64_t baseAddressStart = (uint64_t)game_runtime::game_module();
+                IMAGE_DOS_HEADER* pDOSHeader = (IMAGE_DOS_HEADER*)game_runtime::game_module();
                 IMAGE_NT_HEADERS* pNTHeaders = (IMAGE_NT_HEADERS*)((BYTE*)pDOSHeader + pDOSHeader->e_lfanew);
                 auto sizeOfImage = pNTHeaders->OptionalHeader.SizeOfImage;
                 uint64_t baseAddressEnd = baseAddressStart + sizeOfImage;
@@ -853,7 +853,7 @@ void createInlineAsmStub() {
     Console::labelPrint(ArxanPatches::conLabel, "Finished setting up integritySplit");
 #endif // ARXAN_DEBUG_INFO
 
-    LPVOID asmBigStubLocation = ArxanPatches::allocate_somewhere_near(GetModuleHandle(nullptr), allocationSize * 0x80);
+    LPVOID asmBigStubLocation = ArxanPatches::allocate_somewhere_near(game_runtime::game_module(), allocationSize * 0x80);
     memset(asmBigStubLocation, 0x90, allocationSize * 0x80);
 
     char* previousStubOffset = nullptr;
@@ -877,7 +877,7 @@ void createInlineAsmStub() {
 
         uint8_t instructionBuffer[8] = {};
 
-        uint64_t base = (uintptr_t)GetModuleHandle(NULL);
+        uint64_t base = (uintptr_t)game_runtime::game_module();
         uint64_t offset = 0;
 
         if (i < integrityIntact.size()) {

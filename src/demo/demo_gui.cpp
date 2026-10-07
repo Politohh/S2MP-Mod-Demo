@@ -327,7 +327,10 @@ namespace demo_gui
 
 			DXGI_SWAP_CHAIN_DESC desc{};
 			swap->GetDesc(&desc);
-			g_hwnd = desc.OutputWindow ? desc.OutputWindow : FindWindowA("S2", nullptr);
+			if (game_runtime::is_s2x())
+				g_hwnd = game_runtime::is_game_window(desc.OutputWindow)
+					? desc.OutputWindow : game_runtime::game_window();
+			else g_hwnd = desc.OutputWindow ? desc.OutputWindow : FindWindowA("S2", nullptr);
 			if (!g_hwnd)
 			{
 				Console::printf("[demo] ImGui: no game HWND yet");

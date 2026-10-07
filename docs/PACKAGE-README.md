@@ -1,10 +1,10 @@
-# S2MP Mod v1.0.7 (Build 40)
+# S2MP Mod v1.0.10 (Build 43)
 
 ## Install
 
 1. Close Call of Duty: WWII.
 2. Copy all the extracted files and folders into your WWII game folder, next to `s2_mp64_ship.exe`. Replace older copies when asked.
-3. Run **S2MP-Launcher.exe** and click **Multiplayer**.
+3. Steam: run **S2MP-Launcher.exe** and click **Multiplayer**. Game Pass with S2x: copy into the **Content** folder and run **S2MP-GamePass.exe**. See [GAMEPASS-SETUP.txt](GAMEPASS-SETUP.txt).
 
 **F9** or **Insert** opens the tools menu. **F1** opens the demo timeline.
 

@@ -2,7 +2,7 @@
 #include "game.h"
 #include "BuildMap.hpp"
 
-uintptr_t base = (uintptr_t)GetModuleHandle(NULL) + 0x1000;
+uintptr_t base = (uintptr_t)game_runtime::game_module() + 0x1000;
 
 // Every hardcoded address in the mod funnels through here, which is why the
 // per-build translation lives at this one point rather than at 341 call sites.

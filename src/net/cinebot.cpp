@@ -136,6 +136,9 @@ namespace
 		if (nt->Signature != IMAGE_NT_SIGNATURE || nt->FileHeader.TimeDateStamp != kGameTimeDateStamp ||
 			nt->OptionalHeader.SizeOfImage != kGameSizeOfImage)
 			return false;
+		// S2x's mapper has different page protections. Exact metadata AND the
+		// module-file hash in init() still have to match before any bot hook.
+		if (game_runtime::is_s2x()) return game_runtime::known_s2x_image(game_runtime::game_module());
 
 		return executable_address(at<void*>(rva::SV_AddBot)) &&
 			executable_address(at<void*>(rva::SV_SpawnTestClient)) &&
@@ -741,9 +744,9 @@ namespace cinebot
 {
 	void init()
 	{
-		game_base = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+		game_base = reinterpret_cast<std::uintptr_t>(game_runtime::game_module());
 		std::wstring path(32768, L'\0');
-		const auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+		const auto length = GetModuleFileNameW(game_runtime::game_module(), path.data(), static_cast<DWORD>(path.size()));
 		if (length == 0 || length >= path.size()) return;
 		path.resize(length);
 		module_directory = std::filesystem::path(path).parent_path() / "S2MP-Mod";
@@ -757,7 +760,9 @@ namespace cinebot
 		placement_distance = static_cast<float>(GetPrivateProfileIntW(L"Placement", L"FallbackDistance", 250,
 			(module_directory / "S2CineBot.ini").c_str()));
 		if (placement_distance < 25.0f || placement_distance > 5000.0f) placement_distance = 250.0f;
-		rush_hook_ready = executable_address(at<void*>(rva::SV_ProcessTestClientCommand)) &&
+		rush_hook_ready = (game_runtime::is_s2x()
+			? game_runtime::readable(at<void*>(rva::SV_ProcessTestClientCommand), 16)
+			: executable_address(at<void*>(rva::SV_ProcessTestClientCommand))) &&
 			Hook::create("CineBot_test_client_command", game_base + rva::SV_ProcessTestClientCommand,
 				&test_client_command_hook, &original_test_client_command) && original_test_client_command;
 		log(std::string("Directed bot movement hook: ") + (rush_hook_ready ? "ready." : "unavailable; F4 disabled."));
@@ -769,6 +774,7 @@ namespace cinebot
 		log("Integrated CineBot ready. ADS + bound Use=spawn, F4=straight run, F7=move, F8=toggle freeze. Use binding index " +
 			std::to_string(activate_binding) + ", ADS binding index " +
 			std::to_string(ads_binding) + '.');
+		if (game_runtime::is_s2x()) log("S2x hotkey: hold Right Mouse and press F to spawn at the crosshair.");
 		GameUtil::addCommand("cinebot_spawn", [] { spawn_at_crosshair(); });
 		GameUtil::addCommand("cinebot_move", [] { move_selected_to_crosshair(); });
 		GameUtil::addCommand("cinebot_freeze", [] { toggle_selected_freeze(); });
@@ -778,6 +784,15 @@ namespace cinebot
 	void tick()
 	{
 		if (!g_available.load()) return;
+		if (game_runtime::is_s2x())
+		{
+			static bool f_was_down = false;
+			const bool f_down = (GetAsyncKeyState('F') & 0x8000) != 0;
+			const bool pressed = f_down && !f_was_down;
+			f_was_down = f_down;
+			if (pressed && game_is_foreground() && (GetAsyncKeyState(VK_RBUTTON) & 0x8000))
+				spawn_at_crosshair();
+		}
 		if (game_is_foreground())
 		{
 			if (key_pressed(VK_F4)) rush_all_toward_player();

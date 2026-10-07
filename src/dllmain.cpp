@@ -30,6 +30,12 @@ DWORD WINAPI modInitWrapper(LPVOID module) {
 #endif
 
 	utils::hook::detour::detour(); //initialize minhook
+	if (game_runtime::is_s2x() && !game_runtime::supported_s2x())
+	{
+		MessageBoxW(nullptr, L"This S2x WWII runtime is not supported by Build 43. Use the runtime listed in GAMEPASS-SETUP.txt.",
+			L"S2MP Mod", MB_OK | MB_ICONERROR);
+		return 0;
+	}
 	DebugPatches::earlyInit();
 	if (EXTERNAL_CONSOLE_MODE == 0 || EXTERNAL_CONSOLE_MODE == 2) {
 		AllocConsole();

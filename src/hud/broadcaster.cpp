@@ -418,11 +418,11 @@ namespace broadcaster
 		{
 			return false;
 		}
-		// RULE A1, written out: game.cpp defines base = GetModuleHandle(NULL)
+		// RULE A1, written out: game.cpp defines base = game_runtime::game_module()
 		// + 0x1000 and _b(v) = base + v with every literal being (IDA - 0x1000),
 		// so VA = module_base + IDA and therefore IDA = VA - module_base, with
 		// NO 0x1000 adjustment. Getting this wrong lands in the next function.
-		const auto base = reinterpret_cast<std::uint64_t>(GetModuleHandleA(nullptr));
+		const auto base = reinterpret_cast<std::uint64_t>(game_runtime::game_module());
 		const auto addr = reinterpret_cast<std::uint64_t>(return_address);
 		if (!base || addr < base)
 		{

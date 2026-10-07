@@ -47,8 +47,9 @@
 //  38  use Multiplayer loading stages for console/menu cleanup; log client activation
 //  39  restore native console unload timing; trace live packet and server-client progress
 //  40  free-camera handoff for J; restore input after Stop; custom-demo roll
+//  43  Build 40 baseline with source-level Game Pass support through S2x
 namespace mod_build
 {
-	constexpr int NUMBER = 40;
-	constexpr const char* VERSION = "1.0.7";
+	constexpr int NUMBER = 43;
+	constexpr const char* VERSION = "1.0.10";
 }

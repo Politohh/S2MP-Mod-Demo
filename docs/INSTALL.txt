@@ -1,9 +1,9 @@
-S2MP Mod v1.0.7 - Build 40
+S2MP Mod v1.0.10 - Build 43
 
 This is an unofficial continuation of josh155/S2MP-Mod demo-w2dr,
 originally forked from Rattpak/S2MP-Mod. See CREDITS.md.
 
-INSTALL
+STEAM INSTALL
 1. Close Call of Duty: WWII.
 2. Copy all extracted files and folders beside your own s2_mp64_ship.exe.
    This includes S2MP-Launcher.exe, s2mp-mod.dll, ffmpeg.exe, and the
@@ -27,3 +27,7 @@ bot at the crosshair. F7 moves the selected bot; F8 toggles freeze.
 
 The game executable and ReShade are not included in this ZIP.
 FFmpeg's license, source, and build details are in the FFmpeg folder.
+
+GAME PASS WITH S2X
+Copy this package into the WWII Content folder, beside MicrosoftGame.config
+and your installed s2x.exe. Run S2MP-GamePass.exe. See GAMEPASS-SETUP.txt.

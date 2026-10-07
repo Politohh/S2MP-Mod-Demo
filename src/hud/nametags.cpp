@@ -97,7 +97,7 @@ namespace nametags
 
 		[[nodiscard]] bool from_drawnames(const void* ra)
 		{
-			const auto base = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+			const auto base = reinterpret_cast<std::uintptr_t>(game_runtime::game_module());
 			const auto addr = reinterpret_cast<std::uintptr_t>(ra);
 			if (base == 0 || addr < base)
 			{

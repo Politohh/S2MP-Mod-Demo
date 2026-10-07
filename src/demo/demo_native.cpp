@@ -1,4 +1,4 @@
-﻿// =============================================================================
+// =============================================================================
 //  demo_native.cpp â€” S2's OWN demo system (main/demo/*.demo), made to work
 // =============================================================================
 //
@@ -113,11 +113,11 @@ namespace demo_native
 
 		[[nodiscard]] std::uint64_t module_base()
 		{
-			return reinterpret_cast<std::uint64_t>(GetModuleHandleA(nullptr));
+			return reinterpret_cast<std::uint64_t>(game_runtime::game_module());
 		}
 
 		// Runtime address -> the address shown in IDA.
-		// game.cpp: `base = GetModuleHandle(NULL) + 0x1000` and `_b(v) = base + v`,
+		// game.cpp: `base = game_runtime::game_module() + 0x1000` and `_b(v) = base + v`,
 		// and every literal in demo_game.hpp is (IDA - 0x1000). So
 		//     VA = module_base + 0x1000 + (IDA - 0x1000) = module_base + IDA
 		// i.e. IDA = VA - module_base, with NO 0x1000 adjustment. This matches

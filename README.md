@@ -1,4 +1,4 @@
-# S2MP Mod v1.0.7
+# S2MP Mod v1.0.10
 
 [![Release downloads](https://img.shields.io/github/downloads/Politohh/S2MP-Mod-Demo/total?label=release%20downloads)](https://github.com/Politohh/S2MP-Mod-Demo/releases)
 [![README views](https://hits.sh/github.com/Politohh/S2MP-Mod-Demo.svg?label=README%20views)](https://hits.sh/github.com/Politohh/S2MP-Mod-Demo/)
@@ -11,13 +11,15 @@ You can also play normally on Steam servers with the client running. Turn on aut
 
 [Rattpak made the original S2MP Mod](https://github.com/Rattpak/S2MP-Mod). [Josh (josh155) built the demo-w2dr branch](https://github.com/josh155/S2MP-Mod/tree/demo-w2dr) and did about 90% of the work on this version. Josh handed the project to me and approved its release. serv tested the builds and helped catch issues. The original Git history is still here; [CREDITS.md](CREDITS.md) has the source and third-party credits.
 
-v1.0.7 is Build 40. J now selects the free camera before starting a dolly path, stopping a demo closes the tools menu to release its input capture, and camera roll also applies to custom demos. This release also includes the config-loading and map-cleanup changes since Build 35. FFmpeg is included, `dolly_slow_clock` stays off by default, and the `com_maxfps` limit is 1000.
+v1.0.10 is Build 43: Build 40 with Game Pass support through S2x. FFmpeg is included, `dolly_slow_clock` stays off by default, and the `com_maxfps` limit is 1000.
 
 ## Install
 
-1. Download [S2MP-Mod-v1.0.7-build-40.zip](https://github.com/Politohh/S2MP-Mod-Demo/releases/download/v1.0.7/S2MP-Mod-v1.0.7-build-40.zip) and extract it.
+1. Download [S2MP-Mod-v1.0.10-build-43.zip](https://github.com/Politohh/S2MP-Mod-Demo/releases/download/v1.0.10/S2MP-Mod-v1.0.10-build-43.zip) and extract it.
 2. Close WWII. Copy the extracted files and folders into your WWII game folder, next to s2_mp64_ship.exe. Replace older copies when asked.
 3. Start S2MP-Launcher.exe and choose Multiplayer. Press F9 or Insert to open the tools menu.
+
+For **Game Pass**, install S2x separately, copy this package into the WWII **Content** folder beside `MicrosoftGame.config` and `s2x.exe`, then run **S2MP-GamePass.exe**. It launches Multiplayer without Steam and loads the mod automatically. [GAMEPASS-SETUP.txt](docs/GAMEPASS-SETUP.txt) lists the supported runtime. Hold Right Mouse + press F to spawn a CineBot on this version.
 
 The ZIP includes the launcher, mod DLL, FFmpeg for ProRes recording, instructions, and hashes. The client finds the included ffmpeg.exe automatically. You still need your own copy of the game; ReShade is optional and installed separately.
 
@@ -51,5 +53,7 @@ Example in-game frames:
 ## Build from source
 
 On Windows, use Visual Studio 2022 with the C++ desktop workload and Windows SDK. Run tools/premake5.exe vs2022, then build s2mp-mod.sln as Release | x64. The DLL will be in bin/Release/. The launcher is a separate upstream binary.
+
+Build the Game Pass launcher with `tools/Build-GamePassLauncher.cmd`. Its source is in `launcher/GamePassLauncher.cpp`.
 
 For bug reports, include the fresh `main/s2mp_console.log`. For bot issues, also include `S2CineBot.log` from the game directory.

@@ -195,7 +195,7 @@ namespace demo_utils
 		if (base.empty())
 		{
 			char mod[MAX_PATH]{};
-			if (GetModuleFileNameA(nullptr, mod, MAX_PATH))
+			if (GetModuleFileNameA(game_runtime::game_module(), mod, MAX_PATH))
 			{
 				base = std::filesystem::path(mod).parent_path().string();
 			}

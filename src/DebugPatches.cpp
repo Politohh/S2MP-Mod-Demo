@@ -1,4 +1,4 @@
-﻿///////////////////////////////////////////
+///////////////////////////////////////////
 //         Debug Patches
 //	Patching some anti-tamper stuff
 ////////////////////////////////////////////
@@ -52,7 +52,7 @@ namespace Logger {
 
 
 std::string DebugPatches::conLabel = "DP";
-uintptr_t DebugPatches::base = (uintptr_t)GetModuleHandle(NULL) + 0x1000;
+uintptr_t DebugPatches::base = (uintptr_t)game_runtime::game_module() + 0x1000;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 typedef NTSTATUS(WINAPI* NtUserBuildHwndList_t)(HDESK hdesk, HWND hwndParent, BOOL fChildren, BOOL fOwner, DWORD dwThreadId, UINT cHwndMax, HWND* phwnd, PUINT pcHwndNeeded);
