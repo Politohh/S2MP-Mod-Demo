@@ -180,6 +180,25 @@ struct integrity_handler_context {
 	uint32_t* original_checksum;
 };
 
+static uint64_t g_arxan_base_start = 0;
+static uint64_t g_arxan_base_end = 0;
+
+static void cache_arxan_image_bounds()
+{
+	if (g_arxan_base_start != 0 && g_arxan_base_end > g_arxan_base_start)
+		return;
+
+	void* const moduleBase = game_runtime::game_module();
+	if (!moduleBase)
+		return;
+
+	const auto* pDOSHeader = static_cast<const IMAGE_DOS_HEADER*>(moduleBase);
+	const auto* pNTHeaders = reinterpret_cast<const IMAGE_NT_HEADERS*>(
+		static_cast<const BYTE*>(moduleBase) + pDOSHeader->e_lfanew);
+	g_arxan_base_start = reinterpret_cast<uint64_t>(moduleBase);
+	g_arxan_base_end = g_arxan_base_start + pNTHeaders->OptionalHeader.SizeOfImage;
+}
+
 static const std::vector<std::pair<uint8_t*, size_t>>& get_text_sections()
 {
 	static const std::vector<std::pair<uint8_t*, size_t>> text = []
@@ -311,8 +330,15 @@ static void patch_split_basic_block_integrity_check(void* address)
 	a.mov(r8, qword_ptr(rsp, 0x88));
 	a.mov(rcx, rax);
 	a.mov(rdx, rbp);
+
+	// Align RSP to 16 bytes and reserve 32-byte x64 shadow space.
+	// rbx is callee-saved per Windows x64 ABI and was already saved by pushad64().
+	a.mov(rbx, rsp);
+	a.and_(rsp, -16);
+	a.sub(rsp, 0x20);
 	a.mov(rax, reinterpret_cast<uint64_t>(&adjust_integrity_checksum));
 	a.call(rax);
+	a.mov(rsp, rbx);
 
 	a.mov(qword_ptr(rsp, 0x80), rax);
 	popad64();
@@ -387,12 +413,11 @@ uint8_t* ArxanPatches::allocate_somewhere_near(const void* base_address, const s
 
 int FixChecksum(uint64_t rbpOffset, uint64_t ptrOffset, uint64_t* ptrStack, uint32_t jmpInstructionDistance, uint32_t calculatedChecksumFromArg)
 {
-    // get size of image from codcw
-    uint64_t baseAddressStart = (uint64_t)game_runtime::game_module();
-    IMAGE_DOS_HEADER* pDOSHeader = (IMAGE_DOS_HEADER*)game_runtime::game_module();
-    IMAGE_NT_HEADERS* pNTHeaders = (IMAGE_NT_HEADERS*)((BYTE*)pDOSHeader + pDOSHeader->e_lfanew);
-    auto sizeOfImage = pNTHeaders->OptionalHeader.SizeOfImage;
-    uint64_t baseAddressEnd = baseAddressStart + sizeOfImage;
+    // Use cached image bounds populated during ArxanPatches::init() so we never
+    // call GetModuleHandleW / ntdll loader routines from inside an Arxan check.
+    cache_arxan_image_bounds();
+    const uint64_t baseAddressStart = g_arxan_base_start;
+    const uint64_t baseAddressEnd = g_arxan_base_end;
 
     // check if our checksum hooks got overwritten
     // we could probably ifdef this now but it's a good indicator to know if our checksum hooks still exist
@@ -671,7 +696,7 @@ void CreateChecksumHealingStub()
             asmjit::Label L1 = a.newLabel();
            //asmjit::Label DEBUG = a.newLabel();
 
-            a.sub(rsp, 0x32);
+            a.sub(rsp, 0x30);
             pushad64_Min();
 
             a.mov(rcx, rbp);
@@ -680,7 +705,7 @@ void CreateChecksumHealingStub()
             a.movzx(r15, al);	// if arxan tries to replace our checksum set r15 to 1
 
             popad64_Min();
-            a.add(rsp, 0x32);
+            a.add(rsp, 0x30);
 
             switch (type)
             {
@@ -949,10 +974,10 @@ void createInlineAsmStub() {
             rbpOffset = instructionBuffer[5];
 
 
-        a.sub(asmjit::x86::rsp, 0x32);
+        a.sub(asmjit::x86::rsp, 0x30);
         pushad64();
 
-        a.mov(asmjit::x86::qword_ptr(asmjit::x86::rsp, 0x20), asmjit::x86::rax);
+        a.mov(asmjit::x86::r10, asmjit::x86::rax); // preserve 5th arg (calculatedChecksumFromArg)
         a.mov(asmjit::x86::rdx, asmjit::x86::rcx);	// offset within text section pointer (ecx*4)
 
         // we dont use rbpoffset since we only get 1 byte from the 2 byte offset (rbpOffset)
@@ -975,12 +1000,24 @@ void createInlineAsmStub() {
         else
             a.mov(asmjit::x86::r9, instructionBufferJmpDistance);	// incase we mess up a split checksum
 
+        // Align RSP to 16 bytes and reserve x64 shadow space + 5th argument slot.
+        // r12 is callee-saved per Windows x64 ABI and was already saved by pushad64().
+        a.mov(asmjit::x86::r12, asmjit::x86::rsp);
+        a.and_(asmjit::x86::rsp, -16);
+        a.sub(asmjit::x86::rsp, 0x30);
+        a.mov(asmjit::x86::qword_ptr(asmjit::x86::rsp, 0x20), asmjit::x86::r10);
+
         a.mov(asmjit::x86::rax, (uint64_t)(void*)FixChecksum);
         a.call(asmjit::x86::rax);
-        a.add(asmjit::x86::rsp, 0x8 * 4); // so that r12-r15 registers dont get corrupt
+
+        a.mov(asmjit::x86::rsp, asmjit::x86::r12);
+        a.pop(asmjit::x86::r15);
+        a.pop(asmjit::x86::r14);
+        a.pop(asmjit::x86::r13);
+        a.pop(asmjit::x86::r12);
 
         popad64WithoutRAX();
-        a.add(asmjit::x86::rsp, 0x32);
+        a.add(asmjit::x86::rsp, 0x30);
 
         a.mov(ptr(asmjit::x86::rdx, asmjit::x86::rcx, 2), asmjit::x86::eax); // mov [rdx+rcx*4], eax
 
@@ -1124,6 +1161,8 @@ void suspendAllOtherThreads() {
 bool o = false;
 void ArxanPatches::init() {
     DEV_INIT_PRINT();
+    cache_arxan_image_bounds();
+    (void)get_text_sections();
     createInlineAsmStub();
     apply_integrity_split_basic_patches();
     //CreateChecksumHealingStub();

@@ -48,8 +48,9 @@
 //  39  restore native console unload timing; trace live packet and server-client progress
 //  40  free-camera handoff for J; restore input after Stop; custom-demo roll
 //  43  Build 40 baseline with source-level Game Pass support through S2x
+//  44  Fix Steam startup crash in Arxan checksum stubs (stack alignment + cached image bounds)
 namespace mod_build
 {
-	constexpr int NUMBER = 43;
-	constexpr const char* VERSION = "1.0.10";
+	constexpr int NUMBER = 44;
+	constexpr const char* VERSION = "1.0.11";
 }

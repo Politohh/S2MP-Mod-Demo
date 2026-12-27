@@ -1,4 +1,4 @@
-# S2MP Mod v1.0.10
+# S2MP Mod v1.0.11
 
 [![Release downloads](https://img.shields.io/github/downloads/Politohh/S2MP-Mod-Demo/total?label=release%20downloads)](https://github.com/Politohh/S2MP-Mod-Demo/releases)
 [![README views](https://hits.sh/github.com/Politohh/S2MP-Mod-Demo.svg?label=README%20views)](https://hits.sh/github.com/Politohh/S2MP-Mod-Demo/)
@@ -11,11 +11,11 @@ You can also play normally on Steam servers with the client running. Turn on aut
 
 [Rattpak made the original S2MP Mod](https://github.com/Rattpak/S2MP-Mod). [Josh (josh155) built the demo-w2dr branch](https://github.com/josh155/S2MP-Mod/tree/demo-w2dr) and did about 90% of the work on this version. Josh handed the project to me and approved its release. serv tested the builds and helped catch issues. The original Git history is still here; [CREDITS.md](CREDITS.md) has the source and third-party credits.
 
-v1.0.10 is Build 43: Build 40 with Game Pass support through S2x. FFmpeg is included, `dolly_slow_clock` stays off by default, and the `com_maxfps` limit is 1000.
+v1.0.11 is Build 44: fixes a Steam startup crash (`ntdll.dll` `0xc0000005` during "Waiting for renderer to initialize...") introduced in Build 43 by aligning the stack in the Arxan integrity stubs and caching the game module bounds at startup. Game Pass support through S2x, bundled FFmpeg, `dolly_slow_clock` off by default, and the `com_maxfps` limit of 1000 are unchanged.
 
 ## Install
 
-1. Download [S2MP-Mod-v1.0.10-build-43.zip](https://github.com/Politohh/S2MP-Mod-Demo/releases/download/v1.0.10/S2MP-Mod-v1.0.10-build-43.zip) and extract it.
+1. Download [S2MP-Mod-v1.0.11-build-44.zip](https://github.com/Politohh/S2MP-Mod-Demo/releases/download/v1.0.11/S2MP-Mod-v1.0.11-build-44.zip) and extract it.
 2. Close WWII. Copy the extracted files and folders into your WWII game folder, next to s2_mp64_ship.exe. Replace older copies when asked.
 3. Start S2MP-Launcher.exe and choose Multiplayer. Press F9 or Insert to open the tools menu.
 

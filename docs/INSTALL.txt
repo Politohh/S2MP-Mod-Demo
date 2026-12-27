@@ -1,4 +1,4 @@
-S2MP Mod v1.0.10 - Build 43
+S2MP Mod v1.0.11 - Build 44
 
 This is an unofficial continuation of josh155/S2MP-Mod demo-w2dr,
 originally forked from Rattpak/S2MP-Mod. See CREDITS.md.

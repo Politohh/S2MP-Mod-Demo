@@ -1,4 +1,4 @@
-# S2MP Mod v1.0.10 (Build 43)
+# S2MP Mod v1.0.11 (Build 44)
 
 ## Install
 
